@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working with this repository.
 
 ## Project Overview
 
-An AI assistant that searches and navigates the indexed Cursor community forum (forum.cursor.com), powered by [Nia](https://trynia.ai). The agent helps users find feature discussions, troubleshooting threads, tips, and community knowledge.
+An AI assistant that searches and navigates the indexed Simon Willison weblog (simonwillison.net), powered by [Nia](https://trynia.ai). The agent helps users find essays, TILs, and notes on Datasette, SQLite, AI tooling, and the modern web.
 
 ## Commands
 
@@ -25,26 +25,19 @@ bun run type-check # TypeScript checking
 - **Package Manager**: pnpm (via bun)
 
 ### Key Files
-- `app/api/chat/route.ts` - Chat endpoint with Cursor forum system prompt
-- `lib/nia-tools.ts` - Nia tools for forum search (searchForum, browseForum, etc.)
+- `app/api/chat/route.ts` - Chat endpoint with Simon Willison weblog system prompt
+- `lib/nia-tools.ts` - Nia tools for blog search (searchBlog, browseBlog, etc.)
 - `lib/constants.ts` - Model configuration
 - `components/chat.tsx` - Main chat interface
 
 ### Nia Tools
 
-#### Documentation Tools
-- **searchCursorDocs**: Semantic search across official docs
-- **browseCursorDocs**: Navigate docs structure
-- **readCursorDocsPage**: Read full docs page content
-- **grepCursorDocs**: Pattern matching search in docs
-- **getCursorDocsContent**: Fetch full content from docs results
-
-#### Forum Tools
-- **searchForum**: Semantic search across forum content
-- **browseForum**: Navigate forum structure
-- **readForumPost**: Read full post/thread content
-- **grepForum**: Pattern matching search in forum
-- **getSourceContent**: Fetch full content from forum results
+#### Blog Tools
+- **searchBlog**: Semantic search across the blog archive
+- **browseBlog**: Navigate the archive structure
+- **readBlogPost**: Read full blog post content
+- **grepBlog**: Pattern matching search in the blog
+- **getBlogContent**: Fetch full content from search results
 
 #### General Tools
 - **webSearch**: External web search (use sparingly)
@@ -53,6 +46,5 @@ bun run type-check # TypeScript checking
 ```
 NIA_API_KEY              # Nia API key
 AI_GATEWAY_API_KEY       # AI provider gateway key
-NIA_CURSOR_FORUM_SOURCES # Indexed Cursor forum UUID
-NIA_CURSOR_DOCS_UUID     # Indexed Cursor docs UUID
+NIA_SIMONWILLISON_ID     # Indexed Simon Willison blog source UUID
 ```

@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: "/api/",
     },
-    sitemap: "https://cursor-forum.trynia.ai/sitemap.xml",
+    sitemap: "https://simon-willison.trynia.ai/sitemap.xml",
   };
 }

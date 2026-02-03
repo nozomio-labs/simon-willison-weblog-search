@@ -1,52 +1,50 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Geist, Geist_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Source_Sans_3, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sourceSans = Source_Sans_3({
+  variable: "--font-source-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
 });
 
-const canela = localFont({
-  src: "../public/fonts/Canela-Regular-Trial.otf",
-  variable: "--font-canela",
-  display: "swap",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
 });
 
-const siteUrl = "https://cursor-forum.trynia.ai";
-const title = "Cursor Forum & Docs Search – AI-Powered Knowledge Base";
+const siteUrl = "https://simon-willison.trynia.ai";
+const title = "Simon Willison’s Weblog Search – AI-Powered Archive";
 const description =
-  "Search the Cursor community forum with AI. Find feature discussions, troubleshooting threads, tips, and community knowledge instantly. Powered by Nia.";
+  "Search Simon Willison’s weblog with AI. Explore essays, TILs, and notes on Datasette, SQLite, LLMs, and the modern web. Powered by Nia.";
 
 export const metadata: Metadata = {
   title: {
     default: title,
-    template: "%s | Cursor Forum & Docs Search",
+    template: "%s | Simon Willison’s Weblog Search",
   },
   description,
   keywords: [
-    "Cursor",
-    "Cursor IDE",
-    "Cursor forum",
-    "Cursor community",
-    "AI code editor",
-    "Cursor tips",
-    "Cursor troubleshooting",
-    "Cursor features",
+    "Simon Willison",
+    "Datasette",
+    "SQLite",
+    "TILs",
+    "Weblog",
+    "Data journalism",
+    "LLMs",
+    "AI tooling",
     "AI search",
-    "forum search",
+    "blog search",
     "Nia",
   ],
-  authors: [{ name: "Nozomio Labs", url: "https://github.com/nozomio-labs" }],
-  creator: "Nozomio Labs",
+  authors: [{ name: "Simon Willison", url: "https://simonwillison.net" }],
+  creator: "Simon Willison",
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "/",
@@ -55,7 +53,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: siteUrl,
-    siteName: "Cursor Forum & Docs Search",
+    siteName: "Simon Willison’s Weblog Search",
     locale: "en_US",
     type: "website",
   },
@@ -63,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    creator: "@trynia_ai",
+    creator: "@simonw",
   },
   robots: {
     index: true,
@@ -94,7 +92,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${canela.variable} antialiased`}
+        className={`${sourceSans.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} antialiased`}
       >
         <Providers>{children}</Providers>
         <Analytics />

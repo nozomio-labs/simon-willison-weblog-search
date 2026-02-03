@@ -44,79 +44,53 @@ async function niaFetch(
   });
 }
 
-function parseCsvEnv(value: string | undefined | null): string[] {
-  if (!value) return [];
-  return value
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
 /**
- * Get Cursor forum sources (indexed forum content)
+ * Get Simon Willison blog source UUID
  */
-export function getCursorForumSources(): string[] {
-  return parseCsvEnv(process.env.NIA_CURSOR_FORUM_SOURCES);
-}
-
-/**
- * Get default forum source for browsing/listing/reading
- */
-function getDefaultForumSource(): string {
-  const sources = getCursorForumSources();
-  if (sources.length === 0) {
-    throw new Error("NIA_CURSOR_FORUM_SOURCES not configured");
-  }
-  return sources[0]!;
-}
-
-/**
- * Get Cursor docs source UUID
- */
-function getCursorDocsSource(): string {
-  const source = process.env.NIA_CURSOR_DOCS_UUID;
+export function getSimonWillisonBlogSource(): string {
+  const source = process.env.NIA_SIMONWILLISON_ID;
   if (!source) {
-    throw new Error("NIA_CURSOR_DOCS_UUID not configured");
+    throw new Error("NIA_SIMONWILLISON_ID not configured");
   }
   return source;
 }
 
 /**
- * Get Cursor docs sources as array
+ * Get Simon Willison blog sources as array (for search)
  */
-export function getCursorDocsSources(): string[] {
-  const source = process.env.NIA_CURSOR_DOCS_UUID;
+export function getSimonWillisonBlogSources(): string[] {
+  const source = getSimonWillisonBlogSource();
   return source ? [source] : [];
 }
 
 
 /**
- * Semantic search over Cursor forum content
+ * Semantic search over Simon Willison's weblog
  */
-export const searchForum = tool({
-  description: `Search the Cursor community forum using semantic search.
+export const searchBlog = tool({
+  description: `Search Simon Willison's weblog using semantic search.
 
-Searches across indexed forum content including:
-- Feature requests and discussions
-- Bug reports and troubleshooting
-- Tips, workflows, and best practices
-- Questions about Cursor features
-- Community announcements
+Searches across indexed blog content including:
+- Blog posts and essays
+- TILs (Today I Learned)
+- Notes on tools, APIs, and libraries
+- Datasette, SQLite, LLMs, and data journalism
+- Links and annotations
 
-Use this to find discussions about specific topics, features, or problems.`,
+Use this to find posts about specific topics, tools, or ideas.`,
   inputSchema: z.object({
     query: z
       .string()
-      .describe("The search query - a question, topic, feature, or problem to search for"),
+      .describe("The search query - a question, topic, tool, or idea to search for"),
   }),
   execute: async ({ query }) => {
-    const sources = getCursorForumSources();
+    const sources = getSimonWillisonBlogSources();
 
     if (sources.length === 0) {
-      throw new Error("No Cursor forum sources configured. Check your .env");
+      throw new Error("No Simon Willison blog source configured. Check your .env");
     }
 
-    log.tool("searchForum", {
+    log.tool("searchBlog", {
       query,
       sourceCount: sources.length
     });
@@ -135,38 +109,38 @@ Use this to find discussions about specific topics, features, or problems.`,
 
     if (!response.ok) {
       const error = await response.text();
-      log.error("searchForum", error);
+      log.error("searchBlog", error);
       throw new Error(`Nia API error: ${error}`);
     }
 
     const data = await response.json();
     const sourcesCount = data.sources?.length || 0;
-    log.success("searchForum", `Found ${sourcesCount} sources`);
+    log.success("searchBlog", `Found ${sourcesCount} sources`);
     log.response(data);
     return data;
   },
 });
 
 /**
- * Get the tree structure of the indexed Cursor forum
+ * Get the tree structure of the indexed blog
  */
-export const browseForum = tool({
+export const browseBlog = tool({
   description:
-    "Get the structure of the indexed Cursor forum content. Use this to explore available topics and categories.",
+    "Get the structure of the indexed Simon Willison weblog content. Use this to explore available sections and paths.",
   inputSchema: z.object({
     sourceId: z
       .string()
       .optional()
-      .describe("Optional: specific source ID (defaults to first configured source)"),
+      .describe("Optional: specific source ID (defaults to NIA_SIMONWILLISON_ID)"),
   }),
   execute: async ({ sourceId }) => {
-    const resolvedSourceId = sourceId || getDefaultForumSource();
-    log.tool("browseForum", { sourceId: resolvedSourceId });
+    const resolvedSourceId = sourceId || getSimonWillisonBlogSource();
+    log.tool("browseBlog", { sourceId: resolvedSourceId });
     const response = await niaFetch(`/data-sources/${encodeURIComponent(resolvedSourceId)}/tree`);
 
     if (!response.ok) {
       const error = await response.text();
-      log.error("browseForum", error);
+      log.error("browseBlog", error);
       throw new Error(`Nia API error: ${error}`);
     }
 
@@ -177,30 +151,30 @@ export const browseForum = tool({
       baseUrl: data.base_url,
       sourceId: resolvedSourceId,
     };
-    log.success("browseForum", `Found ${result.pageCount} pages`);
+    log.success("browseBlog", `Found ${result.pageCount} pages`);
     log.response(result);
     return result;
   },
 });
 
 /**
- * Read the full content of a forum post/thread
+ * Read the full content of a blog post
  */
-export const readForumPost = tool({
+export const readBlogPost = tool({
   description:
-    "Read the full content of a specific forum post or thread. Use after searchForum or browseForum to get complete context.",
+    "Read the full content of a specific blog post. Use after searchBlog or browseBlog to get complete context.",
   inputSchema: z.object({
     path: z
       .string()
-      .describe("Virtual path to read. Get paths from browseForum or search results."),
+      .describe("Virtual path to read. Get paths from browseBlog or search results."),
     sourceId: z
       .string()
       .optional()
-      .describe("Optional: specific source ID (defaults to first configured source)"),
+      .describe("Optional: specific source ID (defaults to NIA_SIMONWILLISON_ID)"),
   }),
   execute: async ({ path, sourceId }) => {
-    const resolvedSourceId = sourceId || getDefaultForumSource();
-    log.tool("readForumPost", { path, sourceId: resolvedSourceId });
+    const resolvedSourceId = sourceId || getSimonWillisonBlogSource();
+    log.tool("readBlogPost", { path, sourceId: resolvedSourceId });
     const params = new URLSearchParams({ path });
     const response = await niaFetch(
       `/data-sources/${encodeURIComponent(resolvedSourceId)}/read?${params.toString()}`
@@ -208,7 +182,7 @@ export const readForumPost = tool({
 
     if (!response.ok) {
       const error = await response.text();
-      log.error("readForumPost", error);
+      log.error("readBlogPost", error);
       throw new Error(`Nia API error: ${error}`);
     }
 
@@ -221,21 +195,21 @@ export const readForumPost = tool({
       sourceId: resolvedSourceId,
     };
     const contentLength = result.content?.length || 0;
-    log.success("readForumPost", `Read ${contentLength} chars from ${path}`);
+    log.success("readBlogPost", `Read ${contentLength} chars from ${path}`);
     return result;
   },
 });
 
 /**
- * Search forum using pattern matching
+ * Search blog using pattern matching
  */
-export const grepForum = tool({
+export const grepBlog = tool({
   description:
-    "Search the Cursor forum using pattern matching. Use for exact terms, error messages, usernames, or specific text patterns.",
+    "Search the Simon Willison blog using pattern matching. Use for exact terms, function names, URLs, or specific text patterns.",
   inputSchema: z.object({
     pattern: z
       .string()
-      .describe("Regex pattern to search for (e.g., 'keybinding', 'error message', '@username')"),
+      .describe("Regex pattern to search for (e.g., 'SQLite', 'Datasette', 'LLM', 'python')"),
     path: z
       .string()
       .default("/")
@@ -243,7 +217,7 @@ export const grepForum = tool({
     sourceId: z
       .string()
       .optional()
-      .describe("Optional: specific source ID (defaults to first configured source)"),
+      .describe("Optional: specific source ID (defaults to NIA_SIMONWILLISON_ID)"),
     contextLines: z
       .number()
       .min(0)
@@ -315,8 +289,8 @@ export const grepForum = tool({
     highlight,
     exhaustive,
   }) => {
-    const resolvedSourceId = sourceId || getDefaultForumSource();
-    log.tool("grepForum", { pattern, path, sourceId: resolvedSourceId, outputMode, exhaustive });
+    const resolvedSourceId = sourceId || getSimonWillisonBlogSource();
+    log.tool("grepBlog", { pattern, path, sourceId: resolvedSourceId, outputMode, exhaustive });
 
     // Build request body, only including defined values
     const requestBody: Record<string, unknown> = {
@@ -343,7 +317,7 @@ export const grepForum = tool({
 
     if (!response.ok) {
       const error = await response.text();
-      log.error("grepForum", error);
+      log.error("grepBlog", error);
       throw new Error(`Nia API error: ${error}`);
     }
 
@@ -361,7 +335,7 @@ export const grepForum = tool({
       options: data.options,
       sourceId: resolvedSourceId,
     };
-    log.success("grepForum", `Found ${result.totalMatches} matches in ${result.filesWithMatches || result.filesSearched} files`);
+    log.success("grepBlog", `Found ${result.totalMatches} matches in ${result.filesWithMatches || result.filesSearched} files`);
     log.response(result);
     return result;
   },
@@ -371,8 +345,8 @@ export const grepForum = tool({
  * Web search for additional context
  */
 export const webSearch = tool({
-  description:
-    "Search the web for additional context not available in the indexed forum. Use sparingly - prefer searchForum first.",
+ description:
+    "Search the web for additional context not available in the indexed blog. Use sparingly - prefer searchBlog first.",
   inputSchema: z.object({
     query: z.string().describe("Search query"),
     numResults: z
@@ -424,21 +398,21 @@ export const webSearch = tool({
 /**
  * Get full content by path (from search results)
  */
-export const getSourceContent = tool({
+export const getBlogContent = tool({
   description:
-    "Retrieve the full content of a specific page from the forum. Use this when you have a path from searchForum results.",
+    "Retrieve the full content of a specific blog page. Use this when you have a path from searchBlog results.",
   inputSchema: z.object({
     path: z
       .string()
-      .describe("The virtual path (from search results or browseForum)"),
+      .describe("The virtual path (from search results or browseBlog)"),
     sourceId: z
       .string()
       .optional()
-      .describe("Optional: specific source ID (defaults to first configured source)"),
+      .describe("Optional: specific source ID (defaults to NIA_SIMONWILLISON_ID)"),
   }),
   execute: async ({ path, sourceId }) => {
-    const resolvedSourceId = sourceId || getDefaultForumSource();
-    log.tool("getSourceContent", { path, sourceId: resolvedSourceId });
+    const resolvedSourceId = sourceId || getSimonWillisonBlogSource();
+    log.tool("getBlogContent", { path, sourceId: resolvedSourceId });
 
     const params = new URLSearchParams({ path });
     const response = await niaFetch(
@@ -447,313 +421,13 @@ export const getSourceContent = tool({
 
     if (!response.ok) {
       const error = await response.text();
-      log.error("getSourceContent", error);
+      log.error("getBlogContent", error);
       throw new Error(`Nia API error: ${error}`);
     }
 
     const data = await response.json();
     const contentLength = data.content?.length || 0;
-    log.success("getSourceContent", `Retrieved ${contentLength} chars from ${path}`);
-    return {
-      success: data.success,
-      path: data.path,
-      url: data.url,
-      content: data.content,
-      metadata: data.metadata,
-    };
-  },
-});
-
-// ============================================================================
-// CURSOR DOCS TOOLS
-// ============================================================================
-
-/**
- * Semantic search over Cursor documentation
- */
-export const searchCursorDocs = tool({
-  description: `Search the official Cursor documentation using semantic search.
-
-Searches across indexed documentation including:
-- Getting started guides
-- Feature documentation
-- Configuration options
-- Keyboard shortcuts
-- AI features (Composer, Chat, etc.)
-- Editor settings and customization
-
-Use this to find official documentation about Cursor features and how to use them.`,
-  inputSchema: z.object({
-    query: z
-      .string()
-      .describe("The search query - a question, feature, or topic to search for in the docs"),
-  }),
-  execute: async ({ query }) => {
-    const sourceId = getCursorDocsSource();
-
-    log.tool("searchCursorDocs", { query, sourceId });
-
-    const body: Record<string, unknown> = {
-      messages: [{ role: "user", content: query }],
-      search_mode: "sources",
-      include_sources: true,
-      data_sources: [sourceId],
-    };
-
-    const response = await niaFetch("/search/query", {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      log.error("searchCursorDocs", error);
-      throw new Error(`Nia API error: ${error}`);
-    }
-
-    const data = await response.json();
-    const sourcesCount = data.sources?.length || 0;
-    log.success("searchCursorDocs", `Found ${sourcesCount} sources`);
-    log.response(data);
-    return data;
-  },
-});
-
-/**
- * Get the tree structure of the indexed Cursor documentation
- */
-export const browseCursorDocs = tool({
-  description:
-    "Get the structure of the official Cursor documentation. Use this to explore available documentation pages and sections.",
-  inputSchema: z.object({}),
-  execute: async () => {
-    const sourceId = getCursorDocsSource();
-    log.tool("browseCursorDocs", { sourceId });
-    const response = await niaFetch(`/data-sources/${encodeURIComponent(sourceId)}/tree`);
-
-    if (!response.ok) {
-      const error = await response.text();
-      log.error("browseCursorDocs", error);
-      throw new Error(`Nia API error: ${error}`);
-    }
-
-    const data = await response.json();
-    const result = {
-      tree: data.tree_string,
-      pageCount: data.page_count,
-      baseUrl: data.base_url,
-      sourceId,
-    };
-    log.success("browseCursorDocs", `Found ${result.pageCount} pages`);
-    log.response(result);
-    return result;
-  },
-});
-
-/**
- * Read the full content of a documentation page
- */
-export const readCursorDocsPage = tool({
-  description:
-    "Read the full content of a specific documentation page. Use after searchCursorDocs or browseCursorDocs to get complete context.",
-  inputSchema: z.object({
-    path: z
-      .string()
-      .describe("Virtual path to read. Get paths from browseCursorDocs or search results."),
-  }),
-  execute: async ({ path }) => {
-    const sourceId = getCursorDocsSource();
-    log.tool("readCursorDocsPage", { path, sourceId });
-    const params = new URLSearchParams({ path });
-    const response = await niaFetch(
-      `/data-sources/${encodeURIComponent(sourceId)}/read?${params.toString()}`
-    );
-
-    if (!response.ok) {
-      const error = await response.text();
-      log.error("readCursorDocsPage", error);
-      throw new Error(`Nia API error: ${error}`);
-    }
-
-    const data = await response.json();
-    const result = {
-      path: data.path,
-      url: data.url,
-      content: data.content,
-      metadata: data.metadata,
-      sourceId,
-    };
-    const contentLength = result.content?.length || 0;
-    log.success("readCursorDocsPage", `Read ${contentLength} chars from ${path}`);
-    return result;
-  },
-});
-
-/**
- * Search Cursor docs using pattern matching
- */
-export const grepCursorDocs = tool({
-  description:
-    "Search the Cursor documentation using pattern matching. Use for exact terms, setting names, keyboard shortcuts, or specific text patterns.",
-  inputSchema: z.object({
-    pattern: z
-      .string()
-      .describe("Regex pattern to search for (e.g., 'Cmd+K', 'editor.fontSize', 'Composer')"),
-    path: z
-      .string()
-      .default("/")
-      .describe("Limit search to this virtual path prefix"),
-    contextLines: z
-      .number()
-      .min(0)
-      .max(10)
-      .optional()
-      .describe("Lines before AND after each match (default: 3)"),
-    linesAfter: z
-      .number()
-      .min(0)
-      .max(20)
-      .optional()
-      .describe("Lines after each match (like grep -A). Overrides contextLines for after."),
-    linesBefore: z
-      .number()
-      .min(0)
-      .max(20)
-      .optional()
-      .describe("Lines before each match (like grep -B). Overrides contextLines for before."),
-    caseSensitive: z
-      .boolean()
-      .default(false)
-      .describe("Case-sensitive matching (default is case-insensitive)"),
-    wholeWord: z
-      .boolean()
-      .default(false)
-      .describe("Match whole words only"),
-    fixedString: z
-      .boolean()
-      .default(false)
-      .describe("Treat pattern as literal string, not regex"),
-    maxMatchesPerFile: z
-      .number()
-      .min(1)
-      .max(100)
-      .default(10)
-      .describe("Maximum matches to return per file"),
-    maxTotalMatches: z
-      .number()
-      .min(1)
-      .max(1000)
-      .default(100)
-      .describe("Maximum total matches to return"),
-    outputMode: z
-      .enum(["content", "files_with_matches", "count"])
-      .default("content")
-      .describe("Output format: content (matched lines), files_with_matches (file paths only), count (match counts)"),
-    highlight: z
-      .boolean()
-      .default(false)
-      .describe("Add >>markers<< around matched text in results"),
-    exhaustive: z
-      .boolean()
-      .default(true)
-      .describe("Search ALL chunks for complete results (true = like real grep, false = faster BM25 pre-filter)"),
-  }),
-  execute: async ({
-    pattern,
-    path,
-    contextLines,
-    linesAfter,
-    linesBefore,
-    caseSensitive,
-    wholeWord,
-    fixedString,
-    maxMatchesPerFile,
-    maxTotalMatches,
-    outputMode,
-    highlight,
-    exhaustive,
-  }) => {
-    const sourceId = getCursorDocsSource();
-    log.tool("grepCursorDocs", { pattern, path, sourceId, outputMode, exhaustive });
-
-    // Build request body, only including defined values
-    const requestBody: Record<string, unknown> = {
-      pattern,
-      context_lines: contextLines ?? 3,
-    };
-
-    if (path) requestBody.path = path;
-    if (linesAfter !== undefined) requestBody.A = linesAfter;
-    if (linesBefore !== undefined) requestBody.B = linesBefore;
-    if (caseSensitive !== undefined) requestBody.case_sensitive = caseSensitive;
-    if (wholeWord !== undefined) requestBody.whole_word = wholeWord;
-    if (fixedString !== undefined) requestBody.fixed_string = fixedString;
-    if (maxMatchesPerFile !== undefined) requestBody.max_matches_per_file = maxMatchesPerFile;
-    if (maxTotalMatches !== undefined) requestBody.max_total_matches = maxTotalMatches;
-    if (outputMode) requestBody.output_mode = outputMode;
-    if (highlight !== undefined) requestBody.highlight = highlight;
-    if (exhaustive !== undefined) requestBody.exhaustive = exhaustive;
-
-    const response = await niaFetch(`/data-sources/${encodeURIComponent(sourceId)}/grep`, {
-      method: "POST",
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      log.error("grepCursorDocs", error);
-      throw new Error(`Nia API error: ${error}`);
-    }
-
-    const data = await response.json();
-    const result = {
-      matches: data.matches,
-      files: data.files,
-      counts: data.counts,
-      pattern: data.pattern,
-      pathFilter: data.path_filter,
-      totalMatches: data.total_matches,
-      filesSearched: data.files_searched,
-      filesWithMatches: data.files_with_matches,
-      truncated: data.truncated,
-      options: data.options,
-      sourceId,
-    };
-    log.success("grepCursorDocs", `Found ${result.totalMatches} matches in ${result.filesWithMatches || result.filesSearched} files`);
-    log.response(result);
-    return result;
-  },
-});
-
-/**
- * Get full content by path from Cursor docs
- */
-export const getCursorDocsContent = tool({
-  description:
-    "Retrieve the full content of a specific documentation page. Use this when you have a path from searchCursorDocs results.",
-  inputSchema: z.object({
-    path: z
-      .string()
-      .describe("The virtual path (from search results or browseCursorDocs)"),
-  }),
-  execute: async ({ path }) => {
-    const sourceId = getCursorDocsSource();
-    log.tool("getCursorDocsContent", { path, sourceId });
-
-    const params = new URLSearchParams({ path });
-    const response = await niaFetch(
-      `/data-sources/${encodeURIComponent(sourceId)}/read?${params.toString()}`
-    );
-
-    if (!response.ok) {
-      const error = await response.text();
-      log.error("getCursorDocsContent", error);
-      throw new Error(`Nia API error: ${error}`);
-    }
-
-    const data = await response.json();
-    const contentLength = data.content?.length || 0;
-    log.success("getCursorDocsContent", `Retrieved ${contentLength} chars from ${path}`);
+    log.success("getBlogContent", `Retrieved ${contentLength} chars from ${path}`);
     return {
       success: data.success,
       path: data.path,
@@ -765,19 +439,13 @@ export const getCursorDocsContent = tool({
 });
 
 // Export all tools as a single object for easy use
-export const niaCursorTools = {
-  // Forum tools
-  searchForum,
-  browseForum,
-  readForumPost,
-  grepForum,
-  getSourceContent,
-  // Docs tools
-  searchCursorDocs,
-  browseCursorDocs,
-  readCursorDocsPage,
-  grepCursorDocs,
-  getCursorDocsContent,
-  // General tools
+export const niaSimonTools = {
+  // Blog tools
+  searchBlog,
+  browseBlog,
+  readBlogPost,
+  grepBlog,
+  getBlogContent,
+  // General tool
   webSearch,
 };

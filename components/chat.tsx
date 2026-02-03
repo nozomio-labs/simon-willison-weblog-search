@@ -19,7 +19,6 @@ import {
   Loader2Icon,
   MessageSquareIcon,
 } from "lucide-react";
-import Image from "next/image";
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { UIMessage } from "@ai-sdk/react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -28,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { Streamdown } from "streamdown";
 import { DEFAULT_MODEL } from "@/lib/constants";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
+import Image from "next/image";
 
 function isRetryableError(error: Error): boolean {
   const message = error.message.toLowerCase();
@@ -72,20 +72,20 @@ function AgentProgress({
 }
 
 const toolIcons: Record<string, React.ReactNode> = {
-  searchForum: <SearchIcon className="h-3.5 w-3.5" />,
-  browseForum: <FolderTreeIcon className="h-3.5 w-3.5" />,
-  readForumPost: <FileTextIcon className="h-3.5 w-3.5" />,
-  grepForum: <SearchIcon className="h-3.5 w-3.5" />,
-  getSourceContent: <FileTextIcon className="h-3.5 w-3.5" />,
+  searchBlog: <SearchIcon className="h-3.5 w-3.5" />,
+  browseBlog: <FolderTreeIcon className="h-3.5 w-3.5" />,
+  readBlogPost: <FileTextIcon className="h-3.5 w-3.5" />,
+  grepBlog: <SearchIcon className="h-3.5 w-3.5" />,
+  getBlogContent: <FileTextIcon className="h-3.5 w-3.5" />,
   webSearch: <GlobeIcon className="h-3.5 w-3.5" />,
 };
 
 const toolDisplayNames: Record<string, string> = {
-  searchForum: "Searching forum",
-  browseForum: "Browsing forum",
-  readForumPost: "Reading post",
-  grepForum: "Pattern search",
-  getSourceContent: "Loading content",
+  searchBlog: "Searching weblog",
+  browseBlog: "Browsing archive",
+  readBlogPost: "Reading post",
+  grepBlog: "Pattern search",
+  getBlogContent: "Loading content",
   webSearch: "Web search",
 };
 
@@ -336,29 +336,28 @@ export function Chat() {
   };
 
   const suggestionQueries = [
-    { label: "Feature requests", query: "What are the most requested features for Cursor?" },
-    { label: "Setup guides", query: "How do I configure Cursor for Python development?" },
-    { label: "Keyboard shortcuts", query: "What keyboard shortcuts are most useful in Cursor?" },
+    { label: "Datasette", query: "What has Simon written about Datasette recently?" },
+    { label: "SQLite", query: "Find posts about SQLite optimization tips." },
+    { label: "LLMs", query: "What are Simon's key takeaways on LLM tooling and agents?" },
   ];
 
   return (
     <div className="relative flex flex-col h-[100dvh] overflow-hidden bg-background">
       {/* Header */}
-      <header className="shrink-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="shrink-0 border-b border-border bg-gradient-to-r from-[#2b1f4d] via-[#2a2048] to-[#251d42]">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <button
             onClick={handleNewChat}
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
             <Image
-              src="/cursor.png"
-              alt="Cursor"
-              width={28}
-              height={28}
+              src="/simon.png"
+              alt="Simon Willison"
+              width={32}
+              height={32}
               className="rounded-md"
-              priority
             />
-            <span className="font-semibold text-foreground">Forum Search</span>
+            <span className="font-display text-base text-foreground">Simon Willison’s Weblog</span>
           </button>
           <div className="flex items-center gap-2">
             {hasMessages && (
@@ -371,12 +370,12 @@ export function Chat() {
               </button>
             )}
             <a
-              href="https://forum.cursor.com"
+              href="https://simonwillison.net"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md hover:bg-accent transition-colors"
             >
-              Forum →
+              Weblog →
             </a>
             <ThemeToggle />
           </div>
@@ -397,11 +396,19 @@ export function Chat() {
               >
                 Powered by Nia
               </a>
-              <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">
-                Search Cursor Forum & Docs
+              <h1 className="font-display text-3xl sm:text-4xl text-foreground tracking-tight">
+                Search Simon Willison’s Weblog
               </h1>
               <p className="text-muted-foreground max-w-md mx-auto">
-                Find answers from feature discussions, troubleshooting threads, and community knowledge.
+                Explore essays, TILs, and notes on Datasette, SQLite, AI tooling, and the modern web.
+              </p>
+            </div>
+
+            <div className="bg-card/80 border border-border rounded-xl p-4 text-sm text-muted-foreground leading-relaxed">
+              <p className="font-display text-foreground text-base mb-2">About Simon</p>
+              <p>
+                Simon Willison is the creator of Datasette and co-creator of Django. He builds open source
+                tools for data journalism and writes about web development and programming at simonwillison.net.
               </p>
             </div>
 
@@ -435,7 +442,7 @@ export function Chat() {
                 <textarea
                   ref={textareaRef}
                   name="prompt"
-                  placeholder="Ask anything about Cursor..."
+                  placeholder="Ask about posts, TILs, SQLite, Datasette, LLMs..."
                   onChange={(e) => setInput(e.target.value)}
                   value={input}
                   autoFocus
@@ -753,12 +760,12 @@ export function Chat() {
             </a>
             {" · "}
             <a
-              href="https://forum.cursor.com"
+              href="https://simonwillison.net"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground transition-colors underline underline-offset-4"
             >
-              Cursor Forum
+              Simon Willison’s Weblog
             </a>
           </p>
         </footer>
