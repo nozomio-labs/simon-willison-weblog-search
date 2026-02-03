@@ -438,6 +438,95 @@ export const getBlogContent = tool({
   },
 });
 
+/**
+ * List directory contents at a specific path
+ */
+export const lsBlog = tool({
+  description: `List contents of a virtual directory in the blog. Like the Unix 'ls' command.
+Shows files (pages) and subdirectories at the specified path.
+Use this to explore specific sections without loading the full tree.`,
+  inputSchema: z.object({
+    path: z
+      .string()
+      .default("/")
+      .describe("Virtual path to list (default is root '/')"),
+    sourceId: z
+      .string()
+      .optional()
+      .describe("Optional: specific source ID (defaults to NIA_SIMONWILLISON_ID)"),
+  }),
+  execute: async ({ path, sourceId }) => {
+    const resolvedSourceId = sourceId || getSimonWillisonBlogSource();
+    log.tool("lsBlog", { path, sourceId: resolvedSourceId });
+
+    const params = new URLSearchParams({ path });
+    const response = await niaFetch(
+      `/data-sources/${encodeURIComponent(resolvedSourceId)}/ls?${params.toString()}`
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      log.error("lsBlog", error);
+      throw new Error(`Nia API error: ${error}`);
+    }
+
+    const data = await response.json();
+    const result = {
+      success: data.success,
+      path: data.path,
+      directories: data.directories,
+      files: data.files,
+      total: data.total,
+      sourceId: resolvedSourceId,
+    };
+    log.success("lsBlog", `Found ${data.directories?.length || 0} dirs, ${data.files?.length || 0} files at ${path}`);
+    log.response(result);
+    return result;
+  },
+});
+
+/**
+ * Get blog content by URL directly
+ */
+export const getBlogContentByUrl = tool({
+  description: `Retrieve blog page content using a direct URL. 
+Use this when you have the actual URL (e.g., from search result metadata) rather than a virtual path.`,
+  inputSchema: z.object({
+    url: z
+      .string()
+      .describe("Direct URL of the page (e.g., https://simonwillison.net/2024/...)"),
+    sourceId: z
+      .string()
+      .optional()
+      .describe("Optional: specific source ID (defaults to NIA_SIMONWILLISON_ID)"),
+  }),
+  execute: async ({ url, sourceId }) => {
+    const resolvedSourceId = sourceId || getSimonWillisonBlogSource();
+    log.tool("getBlogContentByUrl", { url, sourceId: resolvedSourceId });
+
+    const params = new URLSearchParams({ url });
+    const response = await niaFetch(
+      `/data-sources/${encodeURIComponent(resolvedSourceId)}/content?${params.toString()}`
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      log.error("getBlogContentByUrl", error);
+      throw new Error(`Nia API error: ${error}`);
+    }
+
+    const data = await response.json();
+    const contentLength = data.content?.length || 0;
+    log.success("getBlogContentByUrl", `Retrieved ${contentLength} chars from ${url}`);
+    return {
+      success: data.success,
+      content: data.content,
+      url: data.url,
+      metadata: data.metadata,
+    };
+  },
+});
+
 // Export all tools as a single object for easy use
 export const niaSimonTools = {
   // Blog tools
@@ -446,6 +535,8 @@ export const niaSimonTools = {
   readBlogPost,
   grepBlog,
   getBlogContent,
+  lsBlog,
+  getBlogContentByUrl,
   // General tool
   webSearch,
 };

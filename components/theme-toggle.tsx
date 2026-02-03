@@ -3,8 +3,13 @@
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  variant?: "default" | "header";
+}
+
+export function ThemeToggle({ variant = "default" }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -12,9 +17,14 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
+  const baseClasses = "p-2 rounded-md transition-colors";
+  const variantClasses = variant === "header"
+    ? "text-white/70 hover:text-white hover:bg-white/10"
+    : "text-muted-foreground hover:text-foreground hover:bg-accent";
+
   if (!mounted) {
     return (
-      <button className="p-2 rounded-md text-muted-foreground">
+      <button className={cn(baseClasses, variantClasses)}>
         <Sun className="h-4 w-4" />
       </button>
     );
@@ -23,7 +33,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+      className={cn(baseClasses, variantClasses)}
     >
       {theme === "dark" ? (
         <Sun className="h-4 w-4" />

@@ -18,6 +18,7 @@ import {
   ImageIcon,
   Loader2Icon,
   MessageSquareIcon,
+  GithubIcon,
 } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { UIMessage } from "@ai-sdk/react";
@@ -357,13 +358,13 @@ export function Chat() {
               height={32}
               className="rounded-md"
             />
-            <span className="font-display text-base text-foreground">Simon Willison’s Weblog</span>
+            <span className="font-display text-base text-white">Simon Willison’s Weblog</span>
           </button>
           <div className="flex items-center gap-2">
             {hasMessages && (
               <button
                 onClick={handleNewChat}
-                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md hover:bg-accent transition-colors"
+                className="flex items-center gap-1.5 text-sm text-white/70 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/10 transition-colors"
               >
                 <MessageSquareIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">New</span>
@@ -373,11 +374,20 @@ export function Chat() {
               href="https://simonwillison.net"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md hover:bg-accent transition-colors"
+              className="text-sm text-white/70 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/10 transition-colors"
             >
               Weblog →
             </a>
-            <ThemeToggle />
+            <a
+              href="https://github.com/nozomio-labs/simon-willison-weblog-search"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+              title="View on GitHub"
+            >
+              <GithubIcon className="h-4 w-4" />
+            </a>
+            <ThemeToggle variant="header" />
           </div>
         </div>
       </header>
